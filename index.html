@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Physics Lab — Simple Simulations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: dark; font-family: "Caveat", "Segoe Print", cursive; background: #080b10; color: #f5f7fa; }
+    body { max-width: 900px; min-height: 100vh; margin: 0 auto; padding: 24px 18px 40px; font-size: 22px; line-height: 1.35; }
+    h1 { margin: 0 0 18px; text-align: center; font-size: clamp(38px, 8vw, 52px); }
+    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; }
+    button.tab { padding: 7px 15px; border: 1px solid #8793a3; border-radius: 9px; background: #111720; color: inherit; font: inherit; font-size: 20px; cursor: pointer; }
+    button.tab:hover, button.tab[aria-selected="true"] { border-color: #9ce8ff; background: #183143; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #9ce8ff; outline-offset: 3px; }
+    .exp { display: none; text-align: center; }
+    .exp.active { display: block; }
+    .notes { margin: 0 auto 16px; max-width: 760px; }
+    .rule { margin-bottom: 5px; font-size: 30px; font-weight: 700; }
+    .description { color: #c4cfdb; }
+    canvas { display: block; width: 100%; height: 260px; margin: 0 0 14px; border: 1px dashed #8290a1; border-radius: 10px; background: #080b10; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; align-items: center; }
+    label { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; }
+    input[type="range"] { width: min(160px, 35vw); accent-color: #9ce8ff; }
+    output, .readout { color: #9ce8ff; }
+    @media (max-width: 520px) { body { padding: 18px 12px 30px; font-size: 20px; } button.tab { font-size: 18px; } .rule { font-size: 26px; } canvas { height: 220px; } .controls { gap: 10px; } }
+  </style>
+</head>
+<body>
+  <h1>Physics Lab</h1>
+  <nav role="tablist" aria-label="Physics experiments">
+    <button class="tab" id="tab-forced" role="tab" aria-controls="forced" aria-selected="true" data-id="forced">1. Forced Oscillation</button>
+    <button class="tab" id="tab-melde" role="tab" aria-controls="melde" aria-selected="false" data-id="melde" tabindex="-1">2. Melde's Experiment</button>
+    <button class="tab" id="tab-newton" role="tab" aria-controls="newton" aria-selected="false" data-id="newton" tabindex="-1">3. Newton's Rings</button>
+    <button class="tab" id="tab-grating" role="tab" aria-controls="grating" aria-selected="false" data-id="grating" tabindex="-1">4. Diffraction Grating</button>
+  </nav>
+  <main>
+    <section id="forced" class="exp active" role="tabpanel" aria-labelledby="tab-forced">
+      <div class="notes"><div class="rule">f<sub>0</sub> = (1 / 2π) √(k / m)</div><div class="description">A damped oscillator responds most strongly near its natural frequency.</div></div>
+      <canvas id="c1" width="760" height="260" aria-label="Animated mass on a spring"></canvas>
+      <div class="controls"><label for="fDrive">Driving frequency: <input id="fDrive" type="range" min="1" max="10" step="0.1" value="5"><output id="fDriveVal" for="fDrive">5.0 Hz</output></label><span class="readout">Natural frequency: 5.0 Hz</span><span class="readout" id="forcedAmp" aria-live="polite"></span></div>
+    </section>
+    <section id="melde" class="exp" role="tabpanel" aria-labelledby="tab-melde" hidden>
+      <div class="notes"><div class="rule">λ = 2L / n</div><div class="description">Each loop is half a wavelength; nodes stay still as the string vibrates.</div></div>
+      <canvas id="c2" width="760" height="260" aria-label="Animated standing wave on a string"></canvas>
+      <div class="controls"><label for="mLoops">Loops (n): <input id="mLoops" type="range" min="1" max="6" step="1" value="3"><output id="mLoopsVal" for="mLoops">3</output></label><span class="readout" id="meldeLambda" aria-live="polite"></span></div>
+    </section>
+    <section id="newton" class="exp" role="tabpanel" aria-labelledby="tab-newton" hidden>
+      <div class="notes"><div class="rule">r<sub>m</sub><sup>2</sup> = mRλ</div><div class="description">Interference in the thin air film produces concentric rings around a dark center.</div></div>
+      <canvas id="c3" width="760" height="260" aria-label="Newton's concentric interference rings"></canvas>
+      <div class="controls"><label for="nLambda">Wavelength: <input id="nLambda" type="range" min="400" max="700" step="10" value="550"><output id="nLambdaVal" for="nLambda">550 nm</output></label></div>
+    </section>
+    <section id="grating" class="exp" role="tabpanel" aria-labelledby="tab-grating" hidden>
+      <div class="notes"><div class="rule">d sin θ<sub>m</sub> = mλ</div><div class="description">A 500-lines/mm grating produces symmetric bright orders where |mλ| ≤ d.</div></div>
+      <canvas id="c4" width="760" height="260" aria-label="Diffraction grating rays and bright orders"></canvas>
+      <div class="controls"><label for="gLambda">Wavelength: <input id="gLambda" type="range" min="400" max="700" step="10" value="550"><output id="gLambdaVal" for="gLambda">550 nm</output></label></div>
+    </section>
+  </main>
+  <script>
+    const WIDTH = 760, HEIGHT = 260;
+    const tabs = [...document.querySelectorAll(".tab")];
+    const panels = [...document.querySelectorAll(".exp")];
+    const canvases = ["c1", "c2", "c3", "c4"].map(id => { const canvas = document.getElementById(id); return { canvas, ctx: canvas.getContext("2d") }; });
+    let time = 0, frameId = 0;
+
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      for (const { canvas, ctx } of canvases) {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
+      }
+    }
+
+    function selectTab(id, focus = false) {
+      for (const tab of tabs) {
+        const selected = tab.dataset.id === id;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected && focus) tab.focus();
+      }
+      for (const panel of panels) {
+        const active = panel.id === id;
+        panel.classList.toggle("active", active);
+        panel.hidden = !active;
+      }
+      resizeCanvases();
+      render();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(tab.dataset.id));
+      tab.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        selectTab(tabs[next].dataset.id, true);
+      });
+    });
+
+    function drawForced(ctx) {
+      const f = Number(document.getElementById("fDrive").value), f0 = 5, damping = 0.1, ratio = f / f0;
+      const response = 1 / Math.sqrt((1 - ratio * ratio) ** 2 + (2 * damping * ratio) ** 2);
+      const peak = 1 / (2 * damping * Math.sqrt(1 - damping * damping));
+      const amplitude = 12 + 72 * Math.min(response / peak, 1);
+      const y = 130 + amplitude * Math.sin(time * f * 0.7);
+      document.getElementById("fDriveVal").textContent = f.toFixed(1) + " Hz";
+      document.getElementById("forcedAmp").textContent = "Relative amplitude: " + (response / peak * 100).toFixed(0) + "%";
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      ctx.strokeStyle = "#f5f7fa"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(300, 15); ctx.lineTo(460, 15); ctx.moveTo(380, 15);
+      for (let i = 1; i <= 8; i++) ctx.lineTo(i % 2 ? 362 : 398, 15 + ((y - 35) / 8) * i);
+      ctx.stroke(); ctx.fillStyle = "#9ce8ff"; ctx.fillRect(358, y - 20, 44, 40);
+      ctx.fillStyle = "#f5f7fa"; ctx.font = "22px Caveat"; ctx.fillText("Spring-mass system", 22, 38);
+    }
+
+    function drawMelde(ctx) {
+      const n = Number(document.getElementById("mLoops").value), length = 580, x0 = 90, y0 = 130;
+      document.getElementById("mLoopsVal").textContent = n;
+      document.getElementById("meldeLambda").textContent = "For L = 0.58 m: λ = " + (2 * 0.58 / n).toFixed(2) + " m";
+      ctx.clearRect(0, 0, WIDTH, HEIGHT); ctx.strokeStyle = "#8290a1"; ctx.lineWidth = 1; ctx.setLineDash([4, 6]);
+      for (let i = 0; i <= n; i++) { const x = x0 + length * i / n; ctx.beginPath(); ctx.moveTo(x, 48); ctx.lineTo(x, 212); ctx.stroke(); }
+      ctx.setLineDash([]); ctx.fillStyle = "#f5f7fa"; ctx.fillRect(x0 - 12, y0 - 25, 12, 50);
+      ctx.beginPath(); ctx.arc(x0 + length + 16, y0, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#9ce8ff"; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let x = 0; x <= length; x += 2) { const y = y0 + Math.sin(n * Math.PI * x / length) * 58 * Math.sin(time * 2); if (x === 0) ctx.moveTo(x0 + x, y); else ctx.lineTo(x0 + x, y); }
+      ctx.stroke();
+    }
+
+    function drawNewton(ctx) {
+      const wavelength = Number(document.getElementById("nLambda").value), cx = WIDTH / 2, cy = HEIGHT / 2;
+      document.getElementById("nLambdaVal").textContent = wavelength + " nm";
+      ctx.clearRect(0, 0, WIDTH, HEIGHT); ctx.font = "20px Caveat"; ctx.textAlign = "center";
+      for (let m = 1; m <= 10; m++) {
+        const radius = 15 * Math.sqrt(m * wavelength / 550);
+        if (radius > 118) break;
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = m % 2 ? "#e7f8ff" : "#6e8798"; ctx.lineWidth = m % 2 ? 2 : 1; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fillStyle = "#080b10"; ctx.fill();
+      ctx.strokeStyle = "#e7f8ff"; ctx.stroke(); ctx.fillStyle = "#f5f7fa"; ctx.fillText("dark center", cx, cy + 132); ctx.textAlign = "start";
+    }
+
+    function wavelengthColor(nm) {
+      const t = Math.max(0, Math.min(1, (nm - 400) / 300));
+      return `hsl(${270 - 270 * t} 100% 68%)`;
+    }
+
+    function drawGrating(ctx) {
+      const wavelength = Number(document.getElementById("gLambda").value), gratingSpacing = 2000;
+      const gx = 200, gy = 130, sx = 640, color = wavelengthColor(wavelength), maxOrder = Math.floor(gratingSpacing / wavelength);
+      document.getElementById("gLambdaVal").textContent = wavelength + " nm";
+      ctx.clearRect(0, 0, WIDTH, HEIGHT); ctx.strokeStyle = "#f5f7fa"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(gx, gy); ctx.stroke();
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(gx, 35); ctx.lineTo(gx, 225); ctx.stroke();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, 20); ctx.lineTo(sx, 240); ctx.stroke();
+      ctx.font = "20px Caveat"; ctx.fillStyle = "#c4cfdb"; ctx.fillText("Grating", gx - 25, 24); ctx.fillText("Screen", sx - 22, 16);
+      for (let m = -maxOrder; m <= maxOrder; m++) {
+        const theta = Math.asin(m * wavelength / gratingSpacing), y = gy - Math.tan(theta) * 190;
+        ctx.strokeStyle = m === 0 ? color : "#8290a1"; ctx.lineWidth = m === 0 ? 2.5 : 1.5;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(sx, y); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx, y, m === 0 ? 7 : 5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+        ctx.fillStyle = "#f5f7fa"; ctx.fillText("m = " + (m > 0 ? "+" : "") + m, sx + 12, y + 6);
+      }
+    }
+
+    function drawActive() {
+      time += 0.035;
+      const activeId = document.querySelector(".tab[aria-selected='true']").dataset.id;
+      const index = panels.findIndex(panel => panel.id === activeId), ctx = canvases[index].ctx;
+      if (activeId === "forced") drawForced(ctx);
+      else if (activeId === "melde") drawMelde(ctx);
+      else if (activeId === "newton") drawNewton(ctx);
+      else drawGrating(ctx);
+      return activeId === "forced" || activeId === "melde";
+    }
+
+    function animate() {
+      frameId = 0;
+      if (drawActive()) frameId = requestAnimationFrame(animate);
+    }
+
+    function render() {
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
+      if (drawActive()) frameId = requestAnimationFrame(animate);
+    }
+
+    for (const id of ["fDrive", "mLoops", "nLambda", "gLambda"]) document.getElementById(id).addEventListener("input", render);
+    window.addEventListener("resize", () => { resizeCanvases(); render(); });
+    resizeCanvases(); render();
+  </script>
+</body>
+</html>
