@@ -60,20 +60,21 @@
     <section id="newton" class="exp" role="tabpanel" aria-labelledby="tab-newton" hidden>
       <div class="notes"><div class="rule">r<sub>m</sub><sup>2</sup> = mRλ</div><div class="description">Thin-film interference forms rings.</div></div>
       <canvas id="c3" width="760" height="260" aria-label="Newton's concentric interference rings"></canvas>
-      <div class="controls"><label for="nLambda">Wavelength: <input id="nLambda" type="range" min="400" max="700" step="10" value="550"><output id="nLambdaVal" for="nLambda">550 nm</output></label></div>
+      <div class="controls"><label for="nLambda">Wavelength: <input id="nLambda" type="range" min="400" max="700" step="10" value="550"><output id="nLambdaVal" for="nLambda">550 nm | 545 THz</output></label></div>
     </section>
     <section id="grating" class="exp" role="tabpanel" aria-labelledby="tab-grating" hidden>
       <div class="notes"><div class="rule">d sin θ<sub>m</sub> = mλ</div><div class="description">Bright orders appear symmetrically.</div></div>
       <canvas id="c4" width="760" height="260" aria-label="Diffraction grating rays and bright orders"></canvas>
-      <div class="controls"><label for="gLambda">Wavelength: <input id="gLambda" type="range" min="400" max="700" step="10" value="550"><output id="gLambdaVal" for="gLambda">550 nm</output></label></div>
+      <div class="controls"><label for="gLambda">Wavelength: <input id="gLambda" type="range" min="400" max="700" step="10" value="550"><output id="gLambdaVal" for="gLambda">550 nm | 545 THz</output></label></div>
     </section>
   </main>
   <script>
-    const WIDTH = 760, HEIGHT = 260;
+    const WIDTH = 760, HEIGHT = 260, LIGHT_SPEED = 3e8;
     const tabs = [...document.querySelectorAll(".tab")];
     const panels = [...document.querySelectorAll(".exp")];
     const canvases = ["c1", "c2", "c3", "c4"].map(id => { const canvas = document.getElementById(id); return { canvas, ctx: canvas.getContext("2d") }; });
     let time = 0, frameId = 0;
+    let ringImageCache = { key: "", image: null };
 
     function resizeCanvases() {
       const dpr = window.devicePixelRatio || 1;
@@ -247,60 +248,103 @@
       ctx.fillText("Pulley + load", 662, 235);
     }
 
-    function wavelengthHue(nm) {
-      return nm <= 550
-        ? 270 - (nm - 400) * 1.5
-        : 120 - (nm - 550) * 0.8;
+    function wavelengthToRGB(nm) {
+      let red = 0, green = 0, blue = 0;
+      if (nm < 380 || nm > 750) return { r: 0, g: 0, b: 0 };
+
+      if (nm < 440) {
+        red = -(nm - 440) / 60;
+        blue = 1;
+      } else if (nm < 490) {
+        green = (nm - 440) / 50;
+        blue = 1;
+      } else if (nm < 510) {
+        green = 1;
+        blue = -(nm - 510) / 20;
+      } else if (nm < 580) {
+        red = (nm - 510) / 70;
+        green = 1;
+      } else if (nm < 645) {
+        red = 1;
+        green = -(nm - 645) / 65;
+      } else {
+        red = 1;
+      }
+
+      let intensity = 1;
+      if (nm < 420) intensity = 0.3 + 0.7 * (nm - 380) / 40;
+      else if (nm > 700) intensity = 0.3 + 0.7 * (750 - nm) / 50;
+      const channel = value => Math.round(255 * Math.pow(value * intensity, 0.8));
+      return { r: channel(red), g: channel(green), b: channel(blue) };
     }
 
-    function wavelengthColor(nm, alpha = 1) {
-      return `hsl(${wavelengthHue(nm)} 100% 62% / ${alpha})`;
+    function rgbString(rgb) {
+      return `rgb(${rgb.r} ${rgb.g} ${rgb.b})`;
     }
 
-    function updateSliderColor(id, wavelength) {
-      document.getElementById(id).style.setProperty("--slider-color", wavelengthColor(wavelength));
+    function frequencyTHz(nm) {
+      return LIGHT_SPEED / (nm * 1e-9) / 1e12;
+    }
+
+    function updateWavelengthReadout(outputId, sliderId, nm) {
+      document.getElementById(outputId).textContent =
+        nm + " nm | " + frequencyTHz(nm).toFixed(0) + " THz";
+      document.getElementById(sliderId).style.setProperty("--slider-color", rgbString(wavelengthToRGB(nm)));
     }
 
     function drawNewton(ctx) {
       const wavelength = Number(document.getElementById("nLambda").value), cx = WIDTH / 2, cy = 118;
-      const color = wavelengthColor(wavelength);
-      document.getElementById("nLambdaVal").textContent = wavelength + " nm";
-      updateSliderColor("nLambda", wavelength);
-      ctx.clearRect(0, 0, WIDTH, HEIGHT);
-      for (let m = 1; m <= 10; m++) {
-        const radius = 25 * Math.sqrt(m * wavelength / 550);
-        if (radius > 94) break;
-        const fringe = ctx.createRadialGradient(cx, cy, Math.max(0, radius - 7), cx, cy, radius + 7);
-        fringe.addColorStop(0, wavelengthColor(wavelength, 0));
-        fringe.addColorStop(0.42, wavelengthColor(wavelength, 0.12));
-        fringe.addColorStop(0.5, wavelengthColor(wavelength, 0.8));
-        fringe.addColorStop(0.58, wavelengthColor(wavelength, 0.16));
-        fringe.addColorStop(1, wavelengthColor(wavelength, 0));
-        ctx.save();
-        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = fringe; ctx.lineWidth = 10;
-        ctx.shadowColor = color; ctx.shadowBlur = 9;
-        ctx.stroke(); ctx.restore();
+      const canvas = canvases[2].canvas, rgb = wavelengthToRGB(wavelength);
+      updateWavelengthReadout("nLambdaVal", "nLambda", wavelength);
+      const key = `${wavelength}:${canvas.width}:${canvas.height}`;
+      if (ringImageCache.key !== key) {
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        const scaleX = canvas.width / WIDTH, scaleY = canvas.height / HEIGHT;
+        const fringeScale = 20 * Math.sqrt(wavelength / 550);
+        for (let py = 0; py < canvas.height; py++) {
+          const dy = py / scaleY - cy;
+          for (let px = 0; px < canvas.width; px++) {
+            const dx = px / scaleX - cx;
+            const radiusSquared = dx * dx + dy * dy;
+            const phase = Math.PI * radiusSquared / (fringeScale * fringeScale);
+            const radius = Math.sqrt(radiusSquared);
+            const intensity = Math.sin(phase) ** 2 * Math.exp(-radius / 460);
+            const offset = (py * canvas.width + px) * 4;
+            image.data[offset] = Math.round(rgb.r * intensity);
+            image.data[offset + 1] = Math.round(rgb.g * intensity);
+            image.data[offset + 2] = Math.round(rgb.b * intensity);
+            image.data[offset + 3] = 255;
+          }
+        }
+        ringImageCache = { key, image };
       }
+
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.putImageData(ringImageCache.image, 0, 0);
+      ctx.restore();
       ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2);
       ctx.fillStyle = "#000"; ctx.fill();
-      ctx.strokeStyle = wavelengthColor(wavelength, 0.7); ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = rgbString(rgb); ctx.lineWidth = 1; ctx.stroke();
       ctx.font = "20px Caveat"; ctx.textAlign = "center"; ctx.fillStyle = "#fff";
-      ctx.fillText("dark center", cx, HEIGHT - 18);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+      ctx.fillRect(cx - 54, HEIGHT - 36, 108, 25);
+      ctx.fillStyle = "#fff"; ctx.fillText("dark center", cx, HEIGHT - 18);
       ctx.textAlign = "start";
     }
 
     function drawGrating(ctx) {
       const wavelength = Number(document.getElementById("gLambda").value), gratingSpacing = 2000;
-      const gx = 190, gy = 130, sx = 610, color = wavelengthColor(wavelength);
+      const gx = 190, gy = 130, sx = 610, rgb = wavelengthToRGB(wavelength);
+      const color = rgbString(rgb);
       const maxOrder = Math.min(2, Math.floor(gratingSpacing / wavelength));
-      document.getElementById("gLambdaVal").textContent = wavelength + " nm";
-      updateSliderColor("gLambda", wavelength);
+      updateWavelengthReadout("gLambdaVal", "gLambda", wavelength);
       ctx.clearRect(0, 0, WIDTH, HEIGHT);
       ctx.font = "20px Caveat"; ctx.fillStyle = "#fff";
       ctx.fillText("Grating", gx - 25, 28); ctx.fillText("Screen", sx - 22, 28);
 
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8;
+      ctx.strokeStyle = color; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(38, gy); ctx.lineTo(gx, gy); ctx.stroke();
       ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(gx, 42); ctx.lineTo(gx, 218); ctx.stroke();
       ctx.globalAlpha = 0.48; ctx.lineWidth = 1;
