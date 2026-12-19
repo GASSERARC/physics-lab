@@ -9,23 +9,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    :root { color-scheme: dark; font-family: "Caveat", "Segoe Print", cursive; background: #080b10; color: #f5f7fa; }
+    :root { color-scheme: dark; font-family: "Caveat", "Segoe Print", cursive; background: #000; color: #fff; }
     body { max-width: 900px; min-height: 100vh; margin: 0 auto; padding: 24px 18px 40px; font-size: 22px; line-height: 1.35; }
     h1 { margin: 0 0 18px; text-align: center; font-size: clamp(38px, 8vw, 52px); }
     nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; }
-    button.tab { padding: 7px 15px; border: 1px solid #8793a3; border-radius: 9px; background: #111720; color: inherit; font: inherit; font-size: 20px; cursor: pointer; }
-    button.tab:hover, button.tab[aria-selected="true"] { border-color: #9ce8ff; background: #183143; }
+    button.tab { padding: 7px 15px; border: 1px solid #666; border-radius: 9px; background: #000; color: inherit; font: inherit; font-size: 20px; cursor: pointer; }
+    button.tab:hover, button.tab[aria-selected="true"] { border-color: #fff; background: #000; }
     button:focus-visible, input:focus-visible { outline: 3px solid #9ce8ff; outline-offset: 3px; }
     .exp { display: none; text-align: center; }
     .exp.active { display: block; }
     .notes { margin: 0 auto 16px; max-width: 760px; }
     .rule { margin-bottom: 5px; font-size: 30px; font-weight: 700; }
-    .description { color: #c4cfdb; }
-    canvas { display: block; width: 100%; height: 260px; margin: 0 0 14px; border: 1px dashed #8290a1; border-radius: 10px; background: #080b10; }
+    .description { color: #ddd; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 260px;
+      margin: 0 0 14px;
+      border: 1px solid #292929;
+      border-radius: 10px;
+      background: #000;
+      box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.025), 0 0 16px rgba(255, 255, 255, 0.025);
+    }
     .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; align-items: center; }
     label { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; }
-    input[type="range"] { width: min(160px, 35vw); accent-color: #9ce8ff; }
-    output, .readout { color: #9ce8ff; }
+    input[type="range"] { width: min(160px, 35vw); accent-color: var(--slider-color, #fff); }
+    output, .readout { color: #fff; }
     @media (max-width: 520px) { body { padding: 18px 12px 30px; font-size: 20px; } button.tab { font-size: 18px; } .rule { font-size: 26px; } canvas { height: 220px; } .controls { gap: 10px; } }
   </style>
 </head>
@@ -39,22 +48,22 @@
   </nav>
   <main>
     <section id="forced" class="exp active" role="tabpanel" aria-labelledby="tab-forced">
-      <div class="notes"><div class="rule">f<sub>0</sub> = (1 / 2π) √(k / m)</div><div class="description">A damped oscillator responds most strongly near its natural frequency.</div></div>
+      <div class="notes"><div class="rule">f<sub>0</sub> = (1 / 2π) √(k / m)</div><div class="description">Peak response occurs near f<sub>0</sub>.</div></div>
       <canvas id="c1" width="760" height="260" aria-label="Animated mass on a spring"></canvas>
       <div class="controls"><label for="fDrive">Driving frequency: <input id="fDrive" type="range" min="1" max="10" step="0.1" value="5"><output id="fDriveVal" for="fDrive">5.0 Hz</output></label><span class="readout">Natural frequency: 5.0 Hz</span><span class="readout" id="forcedAmp" aria-live="polite"></span></div>
     </section>
     <section id="melde" class="exp" role="tabpanel" aria-labelledby="tab-melde" hidden>
-      <div class="notes"><div class="rule">λ = 2L / n</div><div class="description">Each loop is half a wavelength; nodes stay still as the string vibrates.</div></div>
+      <div class="notes"><div class="rule">λ = 2L / n</div><div class="description">Each loop is half a wavelength.</div></div>
       <canvas id="c2" width="760" height="260" aria-label="Animated standing wave on a string"></canvas>
       <div class="controls"><label for="mLoops">Loops (n): <input id="mLoops" type="range" min="1" max="6" step="1" value="3"><output id="mLoopsVal" for="mLoops">3</output></label><span class="readout" id="meldeLambda" aria-live="polite"></span></div>
     </section>
     <section id="newton" class="exp" role="tabpanel" aria-labelledby="tab-newton" hidden>
-      <div class="notes"><div class="rule">r<sub>m</sub><sup>2</sup> = mRλ</div><div class="description">Interference in the thin air film produces concentric rings around a dark center.</div></div>
+      <div class="notes"><div class="rule">r<sub>m</sub><sup>2</sup> = mRλ</div><div class="description">Thin-film interference forms rings.</div></div>
       <canvas id="c3" width="760" height="260" aria-label="Newton's concentric interference rings"></canvas>
       <div class="controls"><label for="nLambda">Wavelength: <input id="nLambda" type="range" min="400" max="700" step="10" value="550"><output id="nLambdaVal" for="nLambda">550 nm</output></label></div>
     </section>
     <section id="grating" class="exp" role="tabpanel" aria-labelledby="tab-grating" hidden>
-      <div class="notes"><div class="rule">d sin θ<sub>m</sub> = mλ</div><div class="description">A 500-lines/mm grating produces symmetric bright orders where |mλ| ≤ d.</div></div>
+      <div class="notes"><div class="rule">d sin θ<sub>m</sub> = mλ</div><div class="description">Bright orders appear symmetrically.</div></div>
       <canvas id="c4" width="760" height="260" aria-label="Diffraction grating rays and bright orders"></canvas>
       <div class="controls"><label for="gLambda">Wavelength: <input id="gLambda" type="range" min="400" max="700" step="10" value="550"><output id="gLambdaVal" for="gLambda">550 nm</output></label></div>
     </section>
@@ -102,69 +111,220 @@
       });
     });
 
-    function drawForced(ctx) {
-      const f = Number(document.getElementById("fDrive").value), f0 = 5, damping = 0.1, ratio = f / f0;
-      const response = 1 / Math.sqrt((1 - ratio * ratio) ** 2 + (2 * damping * ratio) ** 2);
-      const peak = 1 / (2 * damping * Math.sqrt(1 - damping * damping));
-      const amplitude = 12 + 72 * Math.min(response / peak, 1);
-      const y = 130 + amplitude * Math.sin(time * f * 0.7);
-      document.getElementById("fDriveVal").textContent = f.toFixed(1) + " Hz";
-      document.getElementById("forcedAmp").textContent = "Relative amplitude: " + (response / peak * 100).toFixed(0) + "%";
-      ctx.clearRect(0, 0, WIDTH, HEIGHT);
-      ctx.strokeStyle = "#f5f7fa"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(300, 15); ctx.lineTo(460, 15); ctx.moveTo(380, 15);
-      for (let i = 1; i <= 8; i++) ctx.lineTo(i % 2 ? 362 : 398, 15 + ((y - 35) / 8) * i);
-      ctx.stroke(); ctx.fillStyle = "#9ce8ff"; ctx.fillRect(358, y - 20, 44, 40);
-      ctx.fillStyle = "#f5f7fa"; ctx.font = "22px Caveat"; ctx.fillText("Spring-mass system", 22, 38);
+    function responseAt(f) {
+      const ratio = f / 5, damping = 0.1;
+      return 1 / Math.sqrt((1 - ratio * ratio) ** 2 + (2 * damping * ratio) ** 2);
     }
 
-    function drawMelde(ctx) {
-      const n = Number(document.getElementById("mLoops").value), length = 580, x0 = 90, y0 = 130;
-      document.getElementById("mLoopsVal").textContent = n;
-      document.getElementById("meldeLambda").textContent = "For L = 0.58 m: λ = " + (2 * 0.58 / n).toFixed(2) + " m";
-      ctx.clearRect(0, 0, WIDTH, HEIGHT); ctx.strokeStyle = "#8290a1"; ctx.lineWidth = 1; ctx.setLineDash([4, 6]);
-      for (let i = 0; i <= n; i++) { const x = x0 + length * i / n; ctx.beginPath(); ctx.moveTo(x, 48); ctx.lineTo(x, 212); ctx.stroke(); }
-      ctx.setLineDash([]); ctx.fillStyle = "#f5f7fa"; ctx.fillRect(x0 - 12, y0 - 25, 12, 50);
-      ctx.beginPath(); ctx.arc(x0 + length + 16, y0, 16, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "#9ce8ff"; ctx.lineWidth = 2.5; ctx.beginPath();
-      for (let x = 0; x <= length; x += 2) { const y = y0 + Math.sin(n * Math.PI * x / length) * 58 * Math.sin(time * 2); if (x === 0) ctx.moveTo(x0 + x, y); else ctx.lineTo(x0 + x, y); }
+    function drawArrow(ctx, x, y1, y2, color = "#fff") {
+      const top = Math.min(y1, y2), bottom = Math.max(y1, y2);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, top); ctx.lineTo(x, bottom);
+      ctx.moveTo(x - 4, top + 6); ctx.lineTo(x, top); ctx.lineTo(x + 4, top + 6);
+      ctx.moveTo(x - 4, bottom - 6); ctx.lineTo(x, bottom); ctx.lineTo(x + 4, bottom - 6);
       ctx.stroke();
     }
 
-    function drawNewton(ctx) {
-      const wavelength = Number(document.getElementById("nLambda").value), cx = WIDTH / 2, cy = HEIGHT / 2;
-      document.getElementById("nLambdaVal").textContent = wavelength + " nm";
-      ctx.clearRect(0, 0, WIDTH, HEIGHT); ctx.font = "20px Caveat"; ctx.textAlign = "center";
-      for (let m = 1; m <= 10; m++) {
-        const radius = 15 * Math.sqrt(m * wavelength / 550);
-        if (radius > 118) break;
-        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = m % 2 ? "#e7f8ff" : "#6e8798"; ctx.lineWidth = m % 2 ? 2 : 1; ctx.stroke();
+    function drawForced(ctx) {
+      const f = Number(document.getElementById("fDrive").value);
+      const response = responseAt(f), peak = responseAt(5), amplitude = 12 + 45 * Math.min(response / peak, 1);
+      const driverY = 30 + 5 * Math.sin(time * f * 0.7);
+      const massY = 145 + amplitude * Math.sin(time * f * 0.7);
+      const springTop = driverY + 13, springBottom = massY - 20, coilCount = 8;
+
+      document.getElementById("fDriveVal").textContent = f.toFixed(1) + " Hz";
+      document.getElementById("forcedAmp").textContent = "Relative amplitude: " + (response / peak * 100).toFixed(0) + "%";
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      ctx.save();
+      ctx.font = "20px Caveat";
+      ctx.fillStyle = "#fff";
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 1.5;
+      ctx.fillText("Spring-mass oscillator", 20, 28);
+
+      ctx.globalAlpha = 0.45;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath(); ctx.moveTo(310, 54); ctx.lineTo(310, 230); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(226, 18); ctx.lineTo(394, 18); ctx.stroke();
+      ctx.fillRect(302, driverY - 5, 16, 10);
+      ctx.beginPath(); ctx.moveTo(310, driverY + 5); ctx.lineTo(310, springTop); ctx.stroke();
+
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(310, springTop);
+      const coilHeight = (springBottom - springTop) / coilCount;
+      for (let i = 0; i < coilCount; i++) {
+        const y = springTop + i * coilHeight;
+        const side = i % 2 === 0 ? 1 : -1;
+        ctx.bezierCurveTo(310 + side * 4, y + coilHeight * 0.2, 310 + side * 17, y + coilHeight * 0.22, 310 + side * 17, y + coilHeight * 0.5);
+        ctx.bezierCurveTo(310 + side * 17, y + coilHeight * 0.78, 310 + side * 4, y + coilHeight * 0.8, 310, y + coilHeight);
       }
-      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fillStyle = "#080b10"; ctx.fill();
-      ctx.strokeStyle = "#e7f8ff"; ctx.stroke(); ctx.fillStyle = "#f5f7fa"; ctx.fillText("dark center", cx, cy + 132); ctx.textAlign = "start";
+      ctx.stroke();
+      ctx.fillRect(286, massY - 20, 48, 40);
+
+      drawArrow(ctx, 349, 145 - amplitude, 145 + amplitude);
+      ctx.fillText("A", 357, 141);
+
+      const chart = { left: 500, right: 738, top: 52, bottom: 207 };
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath(); ctx.moveTo(chart.left, chart.top); ctx.lineTo(chart.left, chart.bottom); ctx.lineTo(chart.right, chart.bottom); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillText("Resonance", chart.left + 5, 36);
+      ctx.fillText("A", chart.left - 10, chart.top + 5);
+      ctx.fillText("f", chart.right - 2, chart.bottom + 19);
+      const f0x = chart.left + (5 - 1) / 9 * (chart.right - chart.left);
+      ctx.globalAlpha = 0.5; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(f0x, chart.top); ctx.lineTo(f0x, chart.bottom); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.fillText("f₀", f0x - 8, chart.bottom + 19);
+
+      ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const sample = 1 + i / 10;
+        const x = chart.left + (sample - 1) / 9 * (chart.right - chart.left);
+        const y = chart.bottom - Math.min(responseAt(sample) / peak, 1) * (chart.bottom - chart.top - 14);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineWidth = 1.7; ctx.stroke();
+      const dotX = chart.left + (f - 1) / 9 * (chart.right - chart.left);
+      const dotY = chart.bottom - Math.min(response / peak, 1) * (chart.bottom - chart.top - 14);
+      ctx.shadowColor = "#fff"; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(dotX, dotY, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
-    function wavelengthColor(nm) {
-      const t = Math.max(0, Math.min(1, (nm - 400) / 300));
-      return `hsl(${270 - 270 * t} 100% 68%)`;
+    function drawMelde(ctx) {
+      const n = Number(document.getElementById("mLoops").value), length = 550, x0 = 72, y0 = 128;
+      const amplitude = 52, pulleyX = x0 + length + 17;
+      document.getElementById("mLoopsVal").textContent = n;
+      document.getElementById("meldeLambda").textContent = "For L = 0.55 m: λ = " + (2 * 0.55 / n).toFixed(2) + " m";
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      ctx.font = "20px Caveat"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#fff";
+      ctx.fillText("Standing string", 20, 28);
+
+      ctx.globalAlpha = 0.24;
+      ctx.lineWidth = 1.4;
+      for (const sign of [-1, 1]) {
+        ctx.beginPath();
+        for (let x = 0; x <= length; x += 2) {
+          const y = y0 + sign * Math.abs(Math.sin(n * Math.PI * x / length)) * amplitude;
+          if (x === 0) ctx.moveTo(x0 + x, y); else ctx.lineTo(x0 + x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillRect(x0 - 9, y0 - 25, 10, 50);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + length, y0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pulleyX, y0, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pulleyX, y0, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x0 + length, y0); ctx.lineTo(pulleyX - 13, y0);
+      ctx.arc(pulleyX, y0, 13, Math.PI, 0, true);
+      ctx.lineTo(pulleyX + 13, 190); ctx.stroke();
+      ctx.fillRect(pulleyX + 6, 190, 15, 25);
+      ctx.beginPath(); ctx.moveTo(pulleyX + 2, 190); ctx.lineTo(pulleyX + 25, 190); ctx.stroke();
+
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.3; ctx.beginPath();
+      for (let x = 0; x <= length; x += 2) {
+        const y = y0 + Math.sin(n * Math.PI * x / length) * amplitude * Math.sin(time * 2);
+        if (x === 0) ctx.moveTo(x0 + x, y); else ctx.lineTo(x0 + x, y);
+      }
+      ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.shadowColor = "#fff"; ctx.shadowBlur = 8; ctx.fillStyle = "#fff";
+      for (let i = 0; i <= n; i++) {
+        ctx.beginPath(); ctx.arc(x0 + length * i / n, y0, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      ctx.fillText("Pulley + load", 662, 235);
+    }
+
+    function wavelengthHue(nm) {
+      return nm <= 550
+        ? 270 - (nm - 400) * 1.5
+        : 120 - (nm - 550) * 0.8;
+    }
+
+    function wavelengthColor(nm, alpha = 1) {
+      return `hsl(${wavelengthHue(nm)} 100% 62% / ${alpha})`;
+    }
+
+    function updateSliderColor(id, wavelength) {
+      document.getElementById(id).style.setProperty("--slider-color", wavelengthColor(wavelength));
+    }
+
+    function drawNewton(ctx) {
+      const wavelength = Number(document.getElementById("nLambda").value), cx = WIDTH / 2, cy = 118;
+      const color = wavelengthColor(wavelength);
+      document.getElementById("nLambdaVal").textContent = wavelength + " nm";
+      updateSliderColor("nLambda", wavelength);
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      for (let m = 1; m <= 10; m++) {
+        const radius = 25 * Math.sqrt(m * wavelength / 550);
+        if (radius > 94) break;
+        const fringe = ctx.createRadialGradient(cx, cy, Math.max(0, radius - 7), cx, cy, radius + 7);
+        fringe.addColorStop(0, wavelengthColor(wavelength, 0));
+        fringe.addColorStop(0.42, wavelengthColor(wavelength, 0.12));
+        fringe.addColorStop(0.5, wavelengthColor(wavelength, 0.8));
+        fringe.addColorStop(0.58, wavelengthColor(wavelength, 0.16));
+        fringe.addColorStop(1, wavelengthColor(wavelength, 0));
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = fringe; ctx.lineWidth = 10;
+        ctx.shadowColor = color; ctx.shadowBlur = 9;
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "#000"; ctx.fill();
+      ctx.strokeStyle = wavelengthColor(wavelength, 0.7); ctx.lineWidth = 1; ctx.stroke();
+      ctx.font = "20px Caveat"; ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+      ctx.fillText("dark center", cx, HEIGHT - 18);
+      ctx.textAlign = "start";
     }
 
     function drawGrating(ctx) {
       const wavelength = Number(document.getElementById("gLambda").value), gratingSpacing = 2000;
-      const gx = 200, gy = 130, sx = 640, color = wavelengthColor(wavelength), maxOrder = Math.floor(gratingSpacing / wavelength);
+      const gx = 190, gy = 130, sx = 610, color = wavelengthColor(wavelength);
+      const maxOrder = Math.min(2, Math.floor(gratingSpacing / wavelength));
       document.getElementById("gLambdaVal").textContent = wavelength + " nm";
-      ctx.clearRect(0, 0, WIDTH, HEIGHT); ctx.strokeStyle = "#f5f7fa"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(gx, gy); ctx.stroke();
-      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(gx, 35); ctx.lineTo(gx, 225); ctx.stroke();
-      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, 20); ctx.lineTo(sx, 240); ctx.stroke();
-      ctx.font = "20px Caveat"; ctx.fillStyle = "#c4cfdb"; ctx.fillText("Grating", gx - 25, 24); ctx.fillText("Screen", sx - 22, 16);
+      updateSliderColor("gLambda", wavelength);
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      ctx.font = "20px Caveat"; ctx.fillStyle = "#fff";
+      ctx.fillText("Grating", gx - 25, 28); ctx.fillText("Screen", sx - 22, 28);
+
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(38, gy); ctx.lineTo(gx, gy); ctx.stroke();
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(gx, 42); ctx.lineTo(gx, 218); ctx.stroke();
+      ctx.globalAlpha = 0.48; ctx.lineWidth = 1;
+      for (let y = 48; y <= 212; y += 9) {
+        ctx.beginPath(); ctx.moveTo(gx - 6, y + 4); ctx.lineTo(gx + 6, y - 4); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, 34); ctx.lineTo(sx, 226); ctx.stroke();
+
       for (let m = -maxOrder; m <= maxOrder; m++) {
-        const theta = Math.asin(m * wavelength / gratingSpacing), y = gy - Math.tan(theta) * 190;
-        ctx.strokeStyle = m === 0 ? color : "#8290a1"; ctx.lineWidth = m === 0 ? 2.5 : 1.5;
+        const theta = Math.asin(m * wavelength / gratingSpacing);
+        const y = Math.max(45, Math.min(215, gy - Math.tan(theta) * 78));
+        const spotColor = m === 0 ? "#fff" : color;
+        ctx.save();
+        ctx.strokeStyle = spotColor; ctx.globalAlpha = m === 0 ? 0.95 : 0.7;
+        ctx.lineWidth = m === 0 ? 2.4 : 1.5;
         ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(sx, y); ctx.stroke();
-        ctx.beginPath(); ctx.arc(sx, y, m === 0 ? 7 : 5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
-        ctx.fillStyle = "#f5f7fa"; ctx.fillText("m = " + (m > 0 ? "+" : "") + m, sx + 12, y + 6);
+        ctx.globalAlpha = 1; ctx.shadowColor = spotColor; ctx.shadowBlur = 11;
+        ctx.beginPath(); ctx.arc(sx, y, m === 0 ? 6 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = spotColor; ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = "#fff";
+        const labelY = Math.max(23, Math.min(237, y + 6));
+        ctx.fillText("m = " + (m > 0 ? "+" : "") + m, sx + 12, labelY);
+        ctx.restore();
       }
     }
 
